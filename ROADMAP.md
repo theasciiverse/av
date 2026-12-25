@@ -151,6 +151,13 @@ and av has had its first public release.
   title's smaller archive without one (the catalog's `java`); asked once per
   install or update, and in any doubt the full archive is taken
 
+## 0.9.19: built
+
+- [x] Java titles: `av` also looks for the native libraries a title needs
+  (Arch's headless Java has no sound library), and takes only the first
+  `java` on `PATH`, as the titles' launchers do. The catalog's field is
+  `java_archive` now, which 0.9.18 does not read
+
 ## 1.0.0
 
 - [ ] Run and checked on macOS and Windows, and CI passing on all three

@@ -185,7 +185,7 @@ pub struct Title {
     pub thumbnail_at: Option<f64>,
     pub platforms: BTreeMap<String, Platform>,
     /// a second, smaller archive for machines that have Java already
-    pub java: Option<Java>,
+    pub java_archive: Option<Java>,
     /// release notes, newest first: the GitHub Release bodies, or the `CHANGELOG`
     pub news: Vec<News>,
     // MUDs (proposed kind = "mud"): a world on someone's server
@@ -271,6 +271,10 @@ pub struct Java {
     /// the modules it uses, as `java --list-modules` names them
     #[serde(default)]
     pub modules: Vec<String>,
+    /// the native libraries it needs from that Java: `jsound` is
+    /// `lib/libjsound.so`, on macOS `lib/libjsound.dylib`
+    #[serde(default)]
+    pub libraries: Vec<String>,
     #[serde(flatten)]
     pub archive: Platform,
 }
