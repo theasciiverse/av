@@ -184,6 +184,8 @@ pub struct Title {
     pub cast_url: Option<String>,
     pub thumbnail_at: Option<f64>,
     pub platforms: BTreeMap<String, Platform>,
+    /// a second, smaller archive for machines that have Java already
+    pub java: Option<Java>,
     /// release notes, newest first: the GitHub Release bodies, or the `CHANGELOG`
     pub news: Vec<News>,
     // MUDs (proposed kind = "mud"): a world on someone's server
@@ -257,6 +259,20 @@ pub struct Platform {
     pub sha256: String,
     #[serde(default)]
     pub size: u64,
+}
+
+/// A Java title's archive without a Java runtime, the same for every Unix
+/// system, and the Java it needs (see `java::suitable`). The archives in
+/// `platforms` bring their own.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Java {
+    /// the oldest Java it runs on (17)
+    pub min: u32,
+    /// the modules it uses, as `java --list-modules` names them
+    #[serde(default)]
+    pub modules: Vec<String>,
+    #[serde(flatten)]
+    pub archive: Platform,
 }
 
 #[derive(Debug, Clone, Deserialize)]

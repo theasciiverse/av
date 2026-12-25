@@ -9,6 +9,7 @@ mod complete;
 mod downloads;
 mod glyphs;
 mod install;
+mod java;
 mod launch;
 mod libs;
 mod md;

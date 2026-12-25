@@ -62,6 +62,11 @@ pub fn spawn(job: Job, tx: Sender<Progress>) {
 fn run(job: &Job, tx: &Sender<Progress>) -> Result<Installed> {
     let t = &job.title;
     let (target, plat) = catalog::pick_platform(t).context("no build for this platform")?;
+    // a Java title comes without its own Java where the machine has one
+    let plat = match &t.java {
+        Some(j) if crate::java::suitable(j) => &j.archive,
+        _ => plat,
+    };
     let url = catalog::resolve(&job.catalog_url, &plat.url);
     let downloads = job.cache.join("downloads");
     std::fs::create_dir_all(&downloads)?;
