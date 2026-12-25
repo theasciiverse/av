@@ -145,6 +145,12 @@ and av has had its first public release.
   quieter fact (details pane and `av info`); search finds maker, original and
   edition. Older catalogs read the same way
 
+## 0.9.18: built
+
+- [x] Java titles: where the machine has a suitable Java, `av` takes the
+  title's smaller archive without one (the catalog's `java`); asked once per
+  install or update, and in any doubt the full archive is taken
+
 ## 1.0.0
 
 - [ ] Run and checked on macOS and Windows, and CI passing on all three
