@@ -158,6 +158,12 @@ and av has had its first public release.
   `java` on `PATH`, as the titles' launchers do. The catalog's field is
   `java_archive` now, which 0.9.18 does not read
 
+## 0.9.20: built
+
+- [x] Old previews are cleared away: a re-recorded preview is a new file in
+  the cache, and the one before it stayed there for good. Showing a title now
+  deletes its older previews.
+
 ## 1.0.0
 
 - [ ] Run and checked on macOS and Windows, and CI passing on all three

@@ -270,6 +270,24 @@ pub const MIN_ROWS: u16 = 40;
 /// How long the intro runs, unless a key or click skips it.
 pub const INTRO_SECS: f64 = 2.6;
 
+/// Delete the title's other casts beside `keep`: each re-recording gets a
+/// new URL and so a new file, and the ones before it are never read again.
+fn drop_old_casts(keep: &std::path::Path, id: &str) {
+    let Some(dir) = keep.parent().and_then(|d| std::fs::read_dir(d).ok()) else { return };
+    for path in dir.flatten().map(|e| e.path()).filter(|p| p != keep) {
+        // exactly `<id>-<16 hex digits>.cast`, so "tarts" never takes "tarts-two"
+        let old = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|n| n.strip_prefix(id)?.strip_prefix('-')?.strip_suffix(".cast"))
+            .is_some_and(|h| h.len() == 16 && h.bytes().all(|b| b.is_ascii_hexdigit()));
+        if old {
+            log::info!("dropping the old preview {}", path.display());
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
 /// The file whose presence says the welcome screen has been seen.
 fn welcomed_file(config: &std::path::Path) -> std::path::PathBuf {
     config.join("welcomed")
@@ -870,6 +888,7 @@ impl App {
                         s
                     }
                 };
+                drop_old_casts(&file, &id);
                 Cast::parse(&src)
             })();
             let _ = tx.send(CastMsg::Loaded(id, res.map_err(|e| format!("{e:#}"))));
@@ -1436,5 +1455,21 @@ mod tests {
         app.toggle_show(installed);
         assert!(app.show.installed && saved(&app));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_new_cast_replaces_only_its_own_title_s_old_ones() {
+        let dir = std::env::temp_dir().join(format!("av-old-casts-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let keep = dir.join("tarts-00000000000000aa.cast");
+        let old = dir.join("tarts-00000000000000bb.cast");
+        let others = ["tarts-two-00000000000000cc.cast", "calm-00000000000000dd.cast", "tarts-notes.cast"].map(|n| dir.join(n));
+        for f in others.iter().chain([&keep, &old]) {
+            std::fs::write(f, "x").unwrap();
+        }
+        super::drop_old_casts(&keep, "tarts");
+        assert!(keep.exists() && !old.exists());
+        assert!(others.iter().all(|f| f.exists()));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
